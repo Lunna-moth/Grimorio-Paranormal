@@ -1,0 +1,12 @@
+/* Navegação compacta no padrão das abas do C.R.I.S. */
+.tabs { display: flex; gap: 4px; margin: 0 -2px 13px; border-bottom: 1px solid var(--cris-border); }
+.tab-btn {
+  position: relative; flex: 1; min-height: 38px; padding: 9px 10px 10px;
+  border: 0; border-bottom: 2px solid transparent; background: transparent; color: #a9a3ad;
+  cursor: pointer; font: inherit; font-size: 11px; font-weight: 750; letter-spacing: .06em;
+  text-transform: uppercase; transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+.tab-btn:hover { color: #fff; background: rgba(255,255,255,.035); }
+.tab-btn.active { color: #fff; border-bottom-color: var(--cris-purple); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }

@@ -1,0 +1,20 @@
+/* Condições e ação principal */
+.checkbox-label {
+  display: flex; align-items: flex-start; gap: 9px; min-height: 36px; margin: 0 0 6px; padding: 8px 9px;
+  border: 1px solid #302d34; border-left: 2px solid #59436d; border-radius: 4px;
+  background: var(--cris-surface); color: #d9d5de; cursor: pointer; font-size: 11px; line-height: 1.4;
+  transition: background .15s ease, border-color .15s ease;
+}
+.checkbox-label:hover { border-left-color: var(--cris-purple); background: var(--cris-surface-hover); }
+.checkbox-label input { flex: 0 0 auto; width: 14px; height: 14px; margin: 1px 0 0; accent-color: var(--cris-purple); cursor: pointer; }
+.checkbox-label span { min-width: 0; }
+.checkbox-label strong { color: #fff; font-size: 11px; font-weight: 750; }
+#save-btn {
+  position: sticky; bottom: 0; width: 100%; min-height: 39px; margin-top: 8px; padding: 10px 14px;
+  border: 1px solid #b66aff; border-radius: 4px; background: var(--cris-purple); color: #fff;
+  cursor: pointer; font: inherit; font-size: 11px; font-weight: 800; letter-spacing: .08em;
+  text-transform: uppercase; box-shadow: 0 -5px 14px rgba(17,17,17,.75);
+  transition: background .15s ease, transform .15s ease;
+}
+#save-btn:hover { background: var(--cris-purple-hover); }
+#save-btn:active { transform: translateY(1px); }

@@ -1,29 +1,52 @@
 {
   "manifest_version": 3,
   "name": "C.R.I.S. Automation",
-  "version": "1.3.1",
-  "permissions": ["storage"],
-  "host_permissions": ["https://crisordemparanormal.com/*"],
+  "version": "1.6.1",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://crisordemparanormal.com/*"
+  ],
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup/popup.html"
   },
   "content_scripts": [
     {
-      "matches": ["https://crisordemparanormal.com/*"],
-      "js": ["inject.js"],
+      "matches": [
+        "https://crisordemparanormal.com/*"
+      ],
+      "js": [
+        "scripts/main-world/inject.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://crisordemparanormal.com/*"],
-      "js": [
-        "conditions.js",
-        "defense.js",
-        "logic.js",
-        "automation.js",
-        "interceptor.js"
+      "matches": [
+        "https://crisordemparanormal.com/*"
       ],
-      "run_at": "document_idle"
+      "js": [
+        "scripts/core/storage.js",
+        "scripts/core/state.js",
+        "scripts/core/logger.js",
+        "scripts/content/defense.js",
+        "scripts/content/attributes.js",
+        "scripts/content/dice.js",
+        "scripts/content/conditions.js",
+        "scripts/content/modifiers.js",
+        "scripts/content/roll.js",
+        "scripts/content/dom-utils.js",
+        "scripts/content/test-modifier-ui.js",
+        "scripts/content/page-ui.js",
+        "scripts/content/skills-filter.js",
+        "scripts/content/automation.js",
+        "scripts/content/interceptor.js"
+      ],
+      "run_at": "document_idle",
+      "css": [
+        "styles/test-modifier.css"
+      ]
     }
   ]
 }

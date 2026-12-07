@@ -1,0 +1,6 @@
+/* Preferências da extensão */
+.settings-divider { height: 1px; margin: 16px 0 12px; border: 0; background: var(--cris-border); }
+.settings-checkbox { align-items: center; min-height: 54px; border-left-color: var(--cris-purple); cursor: pointer; }
+.settings-checkbox input { width: 16px; height: 16px; margin: 0 2px 0 0; accent-color: var(--cris-purple); }
+.settings-description { color: var(--cris-muted); font-size: 10px; }
+#sobre > p { color: var(--cris-muted); font-size: 12px; }

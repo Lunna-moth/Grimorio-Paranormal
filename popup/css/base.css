@@ -1,0 +1,41 @@
+/* Identidade visual inspirada na interface do C.R.I.S. */
+:root {
+  color-scheme: dark;
+  --cris-bg: #111111;
+  --cris-surface: #1d1d1f;
+  --cris-surface-hover: #262329;
+  --cris-border: #38343d;
+  --cris-text: #f2f0f4;
+  --cris-muted: #aaa5b0;
+  --cris-purple: #a044f5;
+  --cris-purple-hover: #b45cff;
+}
+* { box-sizing: border-box; }
+html { width: 380px; min-width: 340px; background: var(--cris-bg); }
+body {
+  width: 380px; max-height: 640px; overflow-y: auto; margin: 0; padding: 0 14px 14px;
+  background: var(--cris-bg); color: var(--cris-text);
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; font-size: 13px; line-height: 1.45;
+}
+.popup-header {
+  display: flex; align-items: center; gap: 11px; margin: 0 -14px 12px; padding: 15px 16px 13px;
+  background: #181719; border-bottom: 1px solid var(--cris-border);
+}
+.brand-mark {
+  display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px;
+  border: 1px solid var(--cris-purple); border-radius: 5px; color: #fff;
+  background: linear-gradient(145deg, #301344, #17131c);
+  box-shadow: inset 0 0 14px rgba(160, 68, 245, .18);
+  font-size: 13px; font-weight: 900; letter-spacing: -1px;
+}
+.brand-copy { min-width: 0; }
+.brand-title { margin: 0; color: #fff; font-size: 17px; font-weight: 800; letter-spacing: .16em; line-height: 1.15; }
+.brand-subtitle { display: block; margin-top: 3px; color: var(--cris-muted); font-size: 9px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+h3 { margin: 14px 0 5px; color: #fff; font-size: 15px; font-weight: 750; letter-spacing: .01em; }
+p { margin-top: 0; }
+.hint { margin: 0 0 12px; color: var(--cris-muted); font-size: 11px; line-height: 1.45; }
+:focus-visible { outline: 2px solid var(--cris-purple-hover); outline-offset: 2px; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #141316; }
+::-webkit-scrollbar-thumb { background: #51445d; border: 2px solid #141316; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--cris-purple); }
