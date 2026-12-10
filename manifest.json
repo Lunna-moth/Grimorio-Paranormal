@@ -1,13 +1,24 @@
 {
   "manifest_version": 3,
-  "name": "C.R.I.S. Automation",
-  "version": "1.6.1",
+  "name": "C.R.I.S. Auto",
+  "version": "1.0",
   "permissions": [
-    "storage"
+    "storage",
+    "declarativeNetRequest"
   ],
   "host_permissions": [
-    "https://crisordemparanormal.com/*"
+    "https://crisordemparanormal.com/*",
+    "https://*.owlbear.rodeo/*"
   ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "owlbear_embed_rules",
+        "enabled": true,
+        "path": "rules/owlbear-rules.json"
+      }
+    ]
+  },
   "action": {
     "default_popup": "popup/popup.html"
   },
@@ -41,7 +52,9 @@
         "scripts/content/page-ui.js",
         "scripts/content/skills-filter.js",
         "scripts/content/automation.js",
-        "scripts/content/interceptor.js"
+        "scripts/content/interceptor.js",
+        "scripts/content/gm-screen-tab.js",
+        "scripts/content/owlbear-tab.js"
       ],
       "run_at": "document_idle",
       "css": [
