@@ -55,7 +55,7 @@ window.CRIS.interceptarRolagem = function(e, nomePericia, nameBtn, rollBtn) {
         if (rollBtn) window.CRIS.drawBox(rollBtn, '#b388ff', 'Botão Rolar');
     }
 
-    window.CRIS.storage.get(['condicoes'], (result) => {
+    chrome.storage.local.get(['condicoes'], (result) => {
         const condicoesAtuais = result.condicoes || { debilitado: false, fraco: false };
 
         try {
@@ -144,9 +144,17 @@ window.CRIS.interceptarRolagem = function(e, nomePericia, nameBtn, rollBtn) {
                 caixa.dataset.crisRollId = String(rollId);
                 caixa.dataset.crisHijacked = "true";
 
-                caixa.style.outline = "2px solid #00e676";
-                caixa.style.outlineOffset = "-2px";
-                caixa.style.boxShadow = "0 0 15px rgba(0, 230, 118, 0.45)";
+                // ⚡ VERIFICAÇÃO DE DEBUG PARA A BORDA VERDE ⚡
+                const isDebug = Boolean(window.CRIS.state && window.CRIS.state.debugMode);
+                if (isDebug) {
+                    caixa.style.outline = "2px solid #00e676";
+                    caixa.style.outlineOffset = "-2px";
+                    caixa.style.boxShadow = "0 0 15px rgba(0, 230, 118, 0.45)";
+                } else {
+                    caixa.style.outline = "";
+                    caixa.style.outlineOffset = "";
+                    caixa.style.boxShadow = "";
+                }
 
                 window.CRIS.log(`Caixinha de rolagem encontrada para ${nomePericia} [#${rollId}].`, "success");
 
