@@ -1,14 +1,73 @@
 // inject.js (roda no Main World)
-let alvoRolagem = null;
+const alvosRecentes = [];
+const MAX_ALVOS = 8;
+const TTL_MS = 8000;
+
+function limparExpirados() {
+  const agora = Date.now();
+  while (alvosRecentes.length > 0 && alvosRecentes[0].expiraEm <= agora) {
+    alvosRecentes.shift();
+  }
+}
+
+function registrarAlvo(data) {
+  limparExpirados();
+  const alvo = {
+    rollId: data.rollId || Date.now(),
+    pericia: String(data.pericia || '').trim(),
+    total: Number(data.total),
+    expiraEm: Date.now() + TTL_MS,
+    usado: false
+  };
+  if (!alvo.pericia || Number.isNaN(alvo.total)) return;
+
+  alvosRecentes.push(alvo);
+  if (alvosRecentes.length > MAX_ALVOS) {
+    alvosRecentes.shift();
+  }
+  console.log("[C.R.I.S. Inject] Alvo adicionado:", alvo);
+}
+
+function encontrarAlvoParaPayload(bodyString) {
+  limparExpirados();
+  if (!bodyString || typeof bodyString !== 'string') return null;
+
+  // Procura do mais recente para o mais antigo um alvo ainda não usado que combine com o payload
+  for (let i = alvosRecentes.length - 1; i >= 0; i--) {
+    const item = alvosRecentes[i];
+    if (item.usado) continue;
+    if (bodyString.includes(item.pericia)) {
+      return item;
+    }
+  }
+
+  // Fallback: se nenhum casou pelo nome exato, pega o alvo não usado mais recente dentro da janela
+  for (let i = alvosRecentes.length - 1; i >= 0; i--) {
+    if (!alvosRecentes[i].usado) {
+      return alvosRecentes[i];
+    }
+  }
+
+  return null;
+}
+
+function substituirTotalNoPayload(bodyString, alvo) {
+  if (!bodyString || !alvo) return { alterado: false, body: bodyString };
+
+  const escapedName = alvo.pericia.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Tenta casar próximo ao nome da perícia primeiro; se não achar, tenta qualquer integerValue/doubleValue numérico
+  const regexPericia = new RegExp(`(${escapedName}[\\s\\S]{0,240}?"(?:integerValue|doubleValue)"\\s*:\\s*")(-?\\d+(?:\\.\\d+)?)(")`);
+  if (regexPericia.test(bodyString)) {
+    const novoBody = bodyString.replace(regexPericia, `$1${alvo.total}$3`);
+    return { alterado: novoBody !== bodyString, body: novoBody };
+  }
+
+  return { alterado: false, body: bodyString };
+}
 
 window.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'CRIS_ROLL_TARGET') {
-    alvoRolagem = {
-      pericia: event.data.pericia,
-      total: event.data.total,
-      expiraEm: Date.now() + 5000
-    };
-    console.log("[C.R.I.S. Inject] Alvo definido:", alvoRolagem);
+    registrarAlvo(event.data);
   }
 });
 
@@ -18,20 +77,21 @@ window.addEventListener('message', (event) => {
 const originalFetch = window.fetch;
 window.fetch = async function(...args) {
   const [resource, config] = args;
-  const url = resource instanceof Request ? resource.url : resource;
-  if (url.includes('firestore.googleapis.com') && config && config.body) {
-    if (alvoRolagem && Date.now() < alvoRolagem.expiraEm) {
-      let bodyString = typeof config.body === 'string' ? config.body : '';
-      if (bodyString.includes(alvoRolagem.pericia)) {
-        console.log("%c[C.R.I.S. INJECT] FETCH PAYLOAD CAPTURADO:", "color: #ff00ff; font-weight: bold;", bodyString);
-        let regex = new RegExp(`"${alvoRolagem.pericia}".*?"integerValue":"(\\d+)"`);
-        if (regex.test(bodyString)) {
-            config.body = bodyString.replace(regex, (m) => m.replace(/integerValue":"\d+"/, `integerValue":"${alvoRolagem.total}"`));
-            console.log("[C.R.I.S. Inject] ✅ Payload FETCH substituído!");
-        }
+  const url = resource instanceof Request ? resource.url : String(resource || '');
+
+  if (url.includes('firestore.googleapis.com') && config && typeof config.body === 'string') {
+    const alvo = encontrarAlvoParaPayload(config.body);
+    if (alvo) {
+      const res = substituirTotalNoPayload(config.body, alvo);
+      if (res.alterado) {
+        config = { ...config, body: res.body };
+        args[1] = config;
+        alvo.usado = true;
+        console.log(`%c[C.R.I.S. INJECT] FETCH substituído [#${alvo.rollId}] (${alvo.pericia}) -> ${alvo.total}`, "color: #ff00ff; font-weight: bold;");
       }
     }
   }
+
   return originalFetch.apply(this, args);
 };
 
@@ -47,44 +107,45 @@ XMLHttpRequest.prototype.open = function(method, url) {
 };
 
 XMLHttpRequest.prototype.send = function(body) {
-  if (this._url && this._url.includes('firestore.googleapis.com') && body) {
-    if (alvoRolagem && Date.now() < alvoRolagem.expiraEm) {
-      let bodyString = typeof body === 'string' ? body : '';
-      if (bodyString.includes(alvoRolagem.pericia)) {
-        console.log("%c[C.R.I.S. INJECT] XHR PAYLOAD CAPTURADO:", "color: #ff00ff; font-weight: bold;", bodyString);
-        let regex = new RegExp(`"${alvoRolagem.pericia}".*?"integerValue":"(\\d+)"`);
-        if (regex.test(bodyString)) {
-            body = bodyString.replace(regex, (m) => m.replace(/integerValue":"\d+"/, `integerValue":"${alvoRolagem.total}"`));
-            console.log("[C.R.I.S. Inject] ✅ Payload XHR substituído!");
-        }
+  if (this._url && String(this._url).includes('firestore.googleapis.com') && typeof body === 'string') {
+    const alvo = encontrarAlvoParaPayload(body);
+    if (alvo) {
+      const res = substituirTotalNoPayload(body, alvo);
+      if (res.alterado) {
+        body = res.body;
+        alvo.usado = true;
+        console.log(`%c[C.R.I.S. INJECT] XHR substituído [#${alvo.rollId}] (${alvo.pericia}) -> ${alvo.total}`, "color: #ff00ff; font-weight: bold;");
       }
     }
   }
+
   return originalXhrSend.call(this, body);
 };
 
 // ==========================================
-// 3. Interceptar WebSocket (Onde o Firestore realmente envia)
+// 3. Interceptar WebSocket
 // ==========================================
 const OriginalWebSocket = window.WebSocket;
 window.WebSocket = function(url, protocols) {
-  const ws = new OriginalWebSocket(url, protocols);
-  
-  if (url.includes('firestore.googleapis.com')) {
+  const ws = protocols !== undefined ? new OriginalWebSocket(url, protocols) : new OriginalWebSocket(url);
+
+  if (String(url || '').includes('firestore.googleapis.com')) {
     const originalSend = ws.send;
     ws.send = function(data) {
-      if (alvoRolagem && Date.now() < alvoRolagem.expiraEm) {
-        // O payload do WebSocket do Firestore costuma ser binário (ArrayBuffer) ou string
-        if (typeof data === 'string' && data.includes(alvoRolagem.pericia)) {
-          console.log("%c[C.R.I.S. INJECT] WEBSOCKET PAYLOAD (String) CAPTURADO:", "color: #ff00ff;", data);
-        } else if (data instanceof ArrayBuffer || data instanceof Uint8Array) {
-          // É binário. Fica muito difícil alterar sem a lib de Protobuf.
-          // Apenas logamos para debug.
-          console.log("[C.R.I.S. Inject] WebSocket enviou dados binários (Protobuf) da rolagem.");
+      const alvo = encontrarAlvoParaPayload(typeof data === 'string' ? data : '');
+      if (alvo && typeof data === 'string') {
+        const res = substituirTotalNoPayload(data, alvo);
+        if (res.alterado) {
+          data = res.body;
+          alvo.usado = true;
+          console.log(`[C.R.I.S. Inject] WebSocket (String) substituído [#${alvo.rollId}] -> ${alvo.total}`);
         }
+      } else if (alvo && (data instanceof ArrayBuffer || ArrayBuffer.isView(data))) {
+        console.log(`[C.R.I.S. Inject] WebSocket enviou dados binários (Protobuf) para [#${alvo.rollId}] (${alvo.pericia}).`);
       }
       return originalSend.apply(this, arguments);
     };
   }
+
   return ws;
 };

@@ -1,4 +1,4 @@
-// scripts/content/gm-screen-tab.js — Adiciona abas "ESCUDO DO MESTRE" e "OWLBEAR" ao lado de "ANOTAÇÕES"
+// scripts/content/gm-screen-tab.js — Abas estilizadas "ESCUDO DO MESTRE" e "OWLBEAR" expandido ao lado de "ANOTAÇÕES"
 (() => {
     window.CRIS = window.CRIS || {};
 
@@ -13,6 +13,7 @@
     const DEFAULT_OWL_URL = 'https://www.owlbear.rodeo/profile';
 
     let activeCustomTab = null; // null | 'gm' | 'owlbear'
+    let isOwlbearExpanded = false;
     let observer = null;
 
     function isContextValid() {
@@ -76,6 +77,37 @@
         const val = (raw || '').trim();
         if (!val) return DEFAULT_OWL_URL;
         return /^https?:\/\//i.test(val) ? val : `https://${val}`;
+    }
+
+    function applyCrisTabButtonStyle(btn, refEl, active) {
+        if (!btn) return;
+        const computed = refEl ? window.getComputedStyle(refEl) : null;
+        const fontSize = computed && computed.fontSize ? computed.fontSize : '13px';
+        const fontFamily = computed && computed.fontFamily ? computed.fontFamily : 'inherit';
+        const letterSpacing = computed && computed.letterSpacing ? computed.letterSpacing : '0.6px';
+
+        btn.style.cssText = `
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            margin-left: 6px;
+            background: ${active ? 'rgba(168, 85, 247, 0.16)' : 'rgba(255, 255, 255, 0.03)'};
+            color: ${active ? '#e9d5ff' : '#d4d4d8'};
+            border: 1px solid ${active ? '#a855f7' : 'rgba(255, 255, 255, 0.12)'};
+            border-bottom: 2px solid ${active ? '#a855f7' : 'transparent'};
+            border-radius: 6px 6px 2px 2px;
+            font-family: ${fontFamily};
+            font-size: ${fontSize};
+            font-weight: ${active ? '700' : '600'};
+            letter-spacing: ${letterSpacing};
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.18s ease;
+            box-shadow: ${active ? '0 0 12px rgba(168, 85, 247, 0.25)' : 'none'};
+        `;
     }
 
     function buildGmScreenPanel() {
@@ -270,9 +302,40 @@
         return panel;
     }
 
+    function applyOwlbearPanelSize(panel) {
+        if (!panel) return;
+        if (isOwlbearExpanded) {
+            panel.style.position = 'fixed';
+            panel.style.top = '58px';
+            panel.style.left = '8px';
+            panel.style.right = '8px';
+            panel.style.bottom = '8px';
+            panel.style.width = 'calc(100vw - 16px)';
+            panel.style.height = 'calc(100vh - 66px)';
+            panel.style.margin = '0';
+            panel.style.zIndex = '9985';
+        } else {
+            panel.style.position = 'relative';
+            panel.style.top = 'auto';
+            panel.style.left = '50%';
+            panel.style.right = 'auto';
+            panel.style.bottom = 'auto';
+            panel.style.transform = 'translateX(-50%)';
+            panel.style.width = 'calc(65vw - 32px)';
+            panel.style.maxWidth = '1840px';
+            panel.style.height = 'calc(100vh - 150px)';
+            panel.style.minHeight = '660px';
+            panel.style.marginTop = '14px';
+            panel.style.zIndex = '10';
+        }
+    }
+
     function buildCampaignOwlbearPanel() {
         let panel = document.getElementById(OWL_PANEL_ID);
-        if (panel) return panel;
+        if (panel) {
+            applyOwlbearPanelSize(panel);
+            return panel;
+        }
 
         let savedUrl = DEFAULT_OWL_URL;
         try {
@@ -284,15 +347,14 @@
         panel.id = OWL_PANEL_ID;
         panel.style.cssText = `
             display: none;
-            margin-top: 14px;
             background: #09090d;
-            border: 1px solid #27272f;
+            border: 1px solid #323242;
             border-radius: 10px;
             overflow: hidden;
             flex-direction: column;
-            height: 76vh;
-            min-height: 520px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
         `;
+        applyOwlbearPanelSize(panel);
 
         const bar = document.createElement('div');
         bar.style.cssText = `
@@ -301,14 +363,15 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 8px 12px;
-            background: #101016;
-            border-bottom: 1px solid #252530;
+            padding: 8px 14px;
+            background: linear-gradient(90deg, #12101c 0%, #0e0e14 100%);
+            border-bottom: 1px solid #2b263b;
             font-size: 12px;
         `;
 
         const label = document.createElement('span');
-        label.innerHTML = `<strong style="color:#c084fc;">OWLBEAR RODEO</strong> <span style="color:#a1a1aa;">— Sala da campanha</span>`;
+        label.style.cssText = 'display: inline-flex; align-items: center; gap: 8px;';
+        label.innerHTML = `<strong style="color:#c084fc; letter-spacing:0.6px;">OWLBEAR RODEO</strong> <span style="color:#a1a1aa;">— Mapa da campanha</span>`;
 
         const controls = document.createElement('div');
         controls.style.cssText = 'display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1; justify-content: flex-end;';
@@ -319,12 +382,12 @@
         urlInput.placeholder = 'https://www.owlbear.rodeo/room/...';
         urlInput.style.cssText = `
             flex: 1;
-            min-width: 220px;
-            max-width: 440px;
-            padding: 5px 10px;
+            min-width: 240px;
+            max-width: 520px;
+            padding: 6px 10px;
             background: #16161f;
             color: #fafafa;
-            border: 1px solid #2f2f3c;
+            border: 1px solid #363646;
             border-radius: 6px;
             font-size: 12px;
         `;
@@ -344,10 +407,10 @@
         loadBtn.type = 'button';
         loadBtn.textContent = 'Carregar sala';
         loadBtn.style.cssText = `
-            padding: 5px 10px;
-            background: #7e22ce;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);
             color: #fff;
-            border: 1px solid #9333ea;
+            border: 1px solid #a855f7;
             border-radius: 6px;
             cursor: pointer;
             font-size: 12px;
@@ -369,11 +432,35 @@
             }
         });
 
+        const expandBtn = document.createElement('button');
+        expandBtn.type = 'button';
+        expandBtn.textContent = 'Expandir tela';
+        expandBtn.style.cssText = `
+            padding: 6px 11px;
+            background: #181822;
+            color: #e9d5ff;
+            border: 1px solid #3f3856;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        `;
+        expandBtn.onclick = () => {
+            isOwlbearExpanded = !isOwlbearExpanded;
+            expandBtn.textContent = isOwlbearExpanded ? 'Restaurar tamanho' : 'Expandir tela';
+            applyOwlbearPanelSize(panel);
+            if (!isOwlbearExpanded) {
+                panel.style.transform = 'translateX(-50%)';
+            } else {
+                panel.style.transform = 'none';
+            }
+        };
+
         const extBtn = document.createElement('button');
         extBtn.type = 'button';
         extBtn.textContent = 'Janela externa';
         extBtn.style.cssText = `
-            padding: 5px 10px;
+            padding: 6px 11px;
             background: #16161f;
             color: #e4e4e7;
             border: 1px solid #2f2f3c;
@@ -389,7 +476,7 @@
         closeBtn.type = 'button';
         closeBtn.textContent = 'Fechar';
         closeBtn.style.cssText = `
-            padding: 5px 10px;
+            padding: 6px 11px;
             background: #16161f;
             color: #a1a1aa;
             border: 1px solid #2f2f3c;
@@ -401,6 +488,7 @@
 
         controls.appendChild(urlInput);
         controls.appendChild(loadBtn);
+        controls.appendChild(expandBtn);
         controls.appendChild(extBtn);
         controls.appendChild(closeBtn);
 
@@ -437,18 +525,12 @@
         });
     }
 
-    function updateTabButtonStyle(btn, active) {
-        if (!btn) return;
-        btn.style.color = active ? '#c084fc' : '';
-        btn.style.borderBottom = active ? '2px solid #c084fc' : '';
-        btn.style.fontWeight = active ? '700' : '';
-    }
-
     function refreshTabButtonsState() {
+        const anotacoesEl = findAnotacoesTab();
         const gmBtn = document.querySelector(`[${GM_TAB_ATTR}="1"]`);
         const owlBtn = document.querySelector(`[${OWL_TAB_ATTR}="1"]`);
-        updateTabButtonStyle(gmBtn, activeCustomTab === 'gm');
-        updateTabButtonStyle(owlBtn, activeCustomTab === 'owlbear');
+        applyCrisTabButtonStyle(gmBtn, anotacoesEl, activeCustomTab === 'gm');
+        applyCrisTabButtonStyle(owlBtn, anotacoesEl, activeCustomTab === 'owlbear');
     }
 
     function openCampaignCustomTab(tabKey) {
@@ -469,6 +551,10 @@
         gmPanel.style.display = tabKey === 'gm' ? 'block' : 'none';
         owlPanel.style.display = tabKey === 'owlbear' ? 'flex' : 'none';
 
+        if (tabKey === 'owlbear') {
+            applyOwlbearPanelSize(owlPanel);
+        }
+
         setNativeCampaignTabsHidden(true);
         refreshTabButtonsState();
     }
@@ -480,6 +566,7 @@
         if (gmPanel) gmPanel.style.display = 'none';
         if (owlPanel) owlPanel.style.display = 'none';
 
+        isOwlbearExpanded = false;
         activeCustomTab = null;
         setNativeCampaignTabsHidden(false);
         refreshTabButtonsState();
@@ -491,6 +578,23 @@
         } else {
             openCampaignCustomTab(tabKey);
         }
+    }
+
+    function attachHoverEffect(btn, tabKey) {
+        if (btn.dataset.crisHoverBound === '1') return;
+        btn.dataset.crisHoverBound = '1';
+        btn.addEventListener('mouseenter', () => {
+            if (activeCustomTab !== tabKey) {
+                btn.style.background = 'rgba(168, 85, 247, 0.1)';
+                btn.style.borderColor = 'rgba(168, 85, 247, 0.45)';
+                btn.style.color = '#f3e8ff';
+            }
+        });
+        btn.addEventListener('mouseleave', () => {
+            if (activeCustomTab !== tabKey) {
+                refreshTabButtonsState();
+            }
+        });
     }
 
     function injectCampaignTabsBesideAnotacoes() {
@@ -516,14 +620,13 @@
             gmBtn.setAttribute(GM_TAB_ATTR, '1');
             if (gmBtn.tagName === 'BUTTON') gmBtn.type = 'button';
             else if (gmBtn.tagName === 'A') gmBtn.href = '#escudo-do-mestre';
-            gmBtn.textContent = 'ESCUDO DO MESTRE';
-            gmBtn.className = anotacoesEl.className || '';
-            gmBtn.style.cssText = 'cursor: pointer; white-space: nowrap;';
+            gmBtn.innerHTML = `<span style="color:#a855f7;">◆</span> ESCUDO DO MESTRE`;
             gmBtn.addEventListener('click', (ev) => {
                 ev.preventDefault();
                 ev.stopPropagation();
                 toggleCampaignCustomTab('gm');
             });
+            attachHoverEffect(gmBtn, 'gm');
         }
 
         let owlBtn = document.querySelector(`[${OWL_TAB_ATTR}="1"]`);
@@ -532,17 +635,15 @@
             owlBtn.setAttribute(OWL_TAB_ATTR, '1');
             if (owlBtn.tagName === 'BUTTON') owlBtn.type = 'button';
             else if (owlBtn.tagName === 'A') owlBtn.href = '#owlbear-campanha';
-            owlBtn.textContent = 'OWLBEAR';
-            owlBtn.className = anotacoesEl.className || '';
-            owlBtn.style.cssText = 'cursor: pointer; white-space: nowrap;';
+            owlBtn.innerHTML = `<span style="color:#a855f7;">◈</span> OWLBEAR`;
             owlBtn.addEventListener('click', (ev) => {
                 ev.preventDefault();
                 ev.stopPropagation();
                 toggleCampaignCustomTab('owlbear');
             });
+            attachHoverEffect(owlBtn, 'owlbear');
         }
 
-        // Posiciona: ANOTAÇÕES -> ESCUDO DO MESTRE -> OWLBEAR
         if (anotacoesEl.nextElementSibling !== gmBtn) {
             anotacoesEl.insertAdjacentElement('afterend', gmBtn);
         }
@@ -553,7 +654,6 @@
         refreshTabButtonsState();
     }
 
-    // Ao clicar em qualquer aba nativa da campanha, fecha as abas personalizadas
     document.addEventListener(
         'click',
         (ev) => {
